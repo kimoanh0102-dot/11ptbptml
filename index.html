@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mastery: PT, BPT Mũ & Lôgarit - Toán 11</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script>
+        window.MathJax = {
+            tex: { 
+                inlineMath: [['$', '$'], ['\\(', '\\)']], 
+                displayMath: [['$$', '$$']],
+                processEscapes: true
+            },
+            options: { enableMenu: false },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; background: #ecfdf5; color: #0f172a; }
+        .math-render { opacity: 0; transition: opacity 0.5s ease; }
+        .math-render.ready { opacity: 1; }
+        .choice-btn:active { transform: scale(0.97); }
+        .explanation-box { 
+            border-left: 8px solid #059669; 
+            background-color: #f0fdf4;
+            box-shadow: 0 4px 15px rgba(5, 150, 105, 0.08);
+            animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        .btn-check { box-shadow: 0 10px 20px -5px rgba(5, 150, 105, 0.3); }
+        .item-row { transition: all 0.2s ease; }
+        .item-row:hover { background-color: #ffffff; }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-2 md:p-6">
+    <div id="game-app" class="w-full max-w-5xl bg-white rounded-[2.5rem] shadow-[0_40px_80px_-20px_rgba(5,150,105,0.12)] border border-emerald-50 flex flex-col">
+        
+        <!-- Header -->
+        <div class="bg-emerald-600 p-8 text-white text-center relative overflow-hidden rounded-t-[2.5rem]">
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-800 via-emerald-600 to-teal-500 opacity-95"></div>
+            <div class="relative z-10">
+                <h1 class="text-3xl font-extrabold tracking-tight text-white mb-2 italic uppercase">PHƯƠNG TRÌNH, BẤT PHƯƠNG TRÌNH MŨ & LÔGARIT</h1>
+                <p class="text-emerald-100 text-sm font-medium opacity-90 uppercase tracking-[0.3em]">Toán 11 KNTT - Đã kiểm toán 100% chính xác</p>
+            </div>
+        </div>
+
+        <!-- Progress bar -->
+        <div id="progress-container" class="hidden h-3 bg-slate-100 relative">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-700 w-0"></div>
+        </div>
+
+        <!-- Content Area -->
+        <div id="main-content" class="p-6 md:p-12 flex-grow min-h-[600px] flex flex-col overflow-y-auto">
+            <div id="start-screen" class="text-center py-16 my-auto">
+                <div class="text-[10rem] mb-8 leading-none">📈</div>
+                <h2 class="text-4xl font-black text-slate-800 mb-6 uppercase tracking-tighter">KIỂM TRA KIẾN THỨC</h2>
+                <p class="text-slate-500 mb-12 max-w-2xl mx-auto leading-relaxed text-xl">
+                    Hệ thống 50 câu hỏi chuẩn mực bao phủ <b>Phương trình, Bất PT Mũ và Lôgarit</b>. <br>
+                    Lời giải chuẩn LaTeX, lập luận siêu chi tiết. Thuật toán đảm bảo lượt đề sau <b class="text-emerald-600">không trùng quá 2 câu</b> với lượt làm đề ngay liền trước.
+                </p>
+                <button onclick="initGame()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-24 py-6 rounded-[2rem] font-black text-2xl shadow-xl transition-all active:scale-95 transform hover:-translate-y-1">BẮT ĐẦU NGAY</button>
+            </div>
+        </div>
+
+        <!-- Footer Control -->
+        <div id="footer-actions" class="hidden p-8 bg-slate-50 border-t border-slate-100 flex flex-col md:flex-row justify-between items-center gap-6 rounded-b-[2.5rem]">
+            <div id="status" class="text-lg font-black text-emerald-600 uppercase tracking-[0.25em]">CÂU 1 / 15</div>
+            <div class="flex gap-4 w-full md:w-auto">
+                <button id="check-btn" onclick="processAnswer()" class="flex-1 md:flex-none bg-emerald-600 hover:bg-emerald-700 text-white px-16 py-4 rounded-2xl font-bold text-xl transition shadow-lg btn-check active:scale-95">Kiểm tra</button>
+                <button id="next-btn" onclick="renderNext()" class="hidden flex-1 md:flex-none bg-teal-500 hover:bg-teal-600 text-white px-16 py-4 rounded-2xl font-bold text-xl transition shadow-lg active:scale-95">Tiếp theo →</button>
+                <button id="result-btn" onclick="finishGame()" class="hidden flex-1 md:flex-none bg-orange-500 hover:bg-orange-600 text-white px-16 py-4 rounded-2xl font-bold text-xl transition shadow-lg active:scale-95">Kết quả</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const MASTER_POOL = {
+            part1: [
+                { id: "ptml_p1_1", question: "Nghiệm của phương trình $2^{x} = 16$ là:", options: ["$x = 2$", "$x = 3$", "$x = 4$", "$x = 8$"], correct: 2, explanation: "Ta đưa phương trình về cùng cơ số: $2^x = 16 \\Leftrightarrow 2^x = 2^4 \\Leftrightarrow x = 4$." },
+                { id: "ptml_p1_2", question: "Tập nghiệm của phương trình $3^{2x-1} = 27$ là:", options: ["$S = \\{1\\}$", "$S = \\{2\\}$", "$S = \\{3\\}$", "$S = \\{4\\}$"], correct: 1, explanation: "Ta có $3^{2x-1} = 27 \\Leftrightarrow 3^{2x-1} = 3^3 \\Leftrightarrow 2x - 1 = 3 \\Leftrightarrow 2x = 4 \\Leftrightarrow x = 2$." },
+                { id: "ptml_p1_3", question: "Nghiệm của phương trình $\\log_2(x - 1) = 3$ là:", options: ["$x = 7$", "$x = 8$", "$x = 9$", "$x = 10$"], correct: 2, explanation: "Điều kiện: $x - 1 > 0 \\Leftrightarrow x > 1$. <br>Phương trình tương đương: $x - 1 = 2^3 \\Leftrightarrow x - 1 = 8 \\Leftrightarrow x = 9$ (thỏa mãn điều kiện)." },
+                { id: "ptml_p1_4", question: "Tập nghiệm của bất phương trình $5^x > 25$ là:", options: ["$(2; +\\infty)$", "$( -\\infty; 2)$", "$(5; +\\infty)$", "$[2; +\\infty)$"], correct: 0, explanation: "Ta có $5^x > 25 \\Leftrightarrow 5^x > 5^2$. <br>Vì cơ số $a = 5 > 1$ nên bất phương trình giữ nguyên chiều: $x > 2$. Vậy tập nghiệm là $(2; +\\infty)$." },
+                { id: "ptml_p1_5", question: "Tập nghiệm của bất phương trình $\\left(\\frac{1}{3}\\right)^x < \\frac{1}{27}$ là:", options: ["$(-\\infty; 3)$", "$(3; +\\infty)$", "$( -\\infty; -3)$", "$(-3; +\\infty)$"], correct: 1, explanation: "Bất phương trình tương đương: $\\left(\\frac{1}{3}\\right)^x < \\left(\\frac{1}{3}\\right)^3$. <br>Vì cơ số $a = \\frac{1}{3} < 1$ nên bất phương trình đổi chiều: $x > 3$. Tập nghiệm là $(3; +\\infty)$." },
+                { id: "ptml_p1_6", question: "Điều kiện xác định của phương trình $\\log_3(x^2 - 4x) = 2$ là:", options: ["$x > 4$", "$x < 0$ hoặc $x > 4$", "$0 < x < 4$", "$x \\in \\mathbb{R}$"], correct: 1, explanation: "Biểu thức dưới dấu lôgarit phải dương: $x^2 - 4x > 0 \\Leftrightarrow x(x - 4) > 0 \\Leftrightarrow x < 0$ hoặc $x > 4$." },
+                { id: "ptml_p1_7", question: "Nghiệm của phương trình $\\log_{0.5}(2x - 1) = -1$ là:", options: ["$x = 0$", "$x = 1$", "$x = 1.5$", "$x = 2$"], correct: 2, explanation: "Điều kiện: $2x - 1 > 0 \\Leftrightarrow x > 0.5$. <br>Phương trình $\\Leftrightarrow 2x - 1 = (0.5)^{-1} \\Leftrightarrow 2x - 1 = 2 \\Leftrightarrow 2x = 3 \\Leftrightarrow x = 1.5$ (thỏa mãn)." },
+                { id: "ptml_p1_8", question: "Tập nghiệm của bất phương trình $\\log_2 x < 3$ là:", options: ["$(-\\infty; 8)$", "$(0; 8)$", "$(0; 9)$", "$(8; +\\infty)$"], correct: 1, explanation: "Điều kiện xác định: $x > 0$. <br>Bất phương trình: $\\log_2 x < 3 \\Leftrightarrow x < 2^3 \\Leftrightarrow x < 8$. <br>Kết hợp điều kiện, ta được tập nghiệm $(0; 8)$." },
+                { id: "ptml_p1_9", question: "Giải bất phương trình $\\log_{\\frac{1}{2}}(x-1) \\ge 1$. Tập nghiệm là:", options: ["$(1; 1.5]$", "$[1.5; +\\infty)$", "$(1; 2]$", "$[1; 1.5]$"], correct: 0, explanation: "Điều kiện: $x - 1 > 0 \\Leftrightarrow x > 1$. <br>Do cơ số $\\frac{1}{2} < 1$, bất phương trình đổi chiều: $x - 1 \\le \\left(\\frac{1}{2}\\right)^1 \\Leftrightarrow x \\le 1.5$. <br>Kết hợp điều kiện, tập nghiệm là $(1; 1.5]$." },
+                { id: "ptml_p1_10", question: "Nghiệm của phương trình $4^x - 3 \\cdot 2^x + 2 = 0$ là:", options: ["$x = 1; x = 2$", "$x = 0; x = 1$", "$x = 2; x = 4$", "$x = -1; x = -2$"], correct: 1, explanation: "Đặt $t = 2^x$ ($t > 0$). Phương trình trở thành $t^2 - 3t + 2 = 0 \\Rightarrow t = 1$ hoặc $t = 2$. <br>Với $t = 1 \\Rightarrow 2^x = 1 \\Rightarrow x = 0$. <br>Với $t = 2 \\Rightarrow 2^x = 2 \\Rightarrow x = 1$. Vậy phương trình có 2 nghiệm $x=0, x=1$." },
+                { id: "ptml_p1_11", question: "Nghiệm của phương trình $\\log_3^2 x - 4\\log_3 x + 3 = 0$ là:", options: ["$x = 1; x = 3$", "$x = 3; x = 9$", "$x = 3; x = 27$", "$x = 1; x = 27$"], correct: 2, explanation: "Điều kiện: $x > 0$. Đặt $t = \\log_3 x$. Phương trình trở thành $t^2 - 4t + 3 = 0 \\Rightarrow t = 1$ hoặc $t = 3$. <br>Với $t = 1 \\Rightarrow \\log_3 x = 1 \\Rightarrow x = 3$. <br>Với $t = 3 \\Rightarrow \\log_3 x = 3 \\Rightarrow x = 3^3 = 27$." },
+                { id: "ptml_p1_12", question: "Phương trình $e^{2x} - 2e^x - 3 = 0$ có bao nhiêu nghiệm thực?", options: ["0", "1", "2", "3"], correct: 1, explanation: "Đặt $t = e^x$ ($t > 0$). Phương trình thành $t^2 - 2t - 3 = 0 \\Rightarrow t = 3$ (nhận) hoặc $t = -1$ (loại vì $t > 0$). <br>Với $t = 3 \\Rightarrow e^x = 3 \\Rightarrow x = \\ln 3$. Phương trình chỉ có $1$ nghiệm thực." },
+                { id: "ptml_p1_13", question: "Tập nghiệm của bất phương trình $3^{x^2 - x} < 9$ là:", options: ["$(-1; 2)$", "$( -\\infty; -1) \\cup (2; +\\infty)$", "$(-2; 1)$", "$( -\\infty; -2) \\cup (1; +\\infty)$"], correct: 0, explanation: "Ta có $9 = 3^2$. Do cơ số $3 > 1$, ta có $x^2 - x < 2 \\Leftrightarrow x^2 - x - 2 < 0$. <br>Giải bất phương trình bậc hai có nghiệm $-1 < x < 2$. Tập nghiệm là $(-1; 2)$." },
+                { id: "ptml_p1_14", question: "Giải phương trình $\\log_2(x) + \\log_2(x-2) = 3$. Nghiệm của phương trình là:", options: ["$x = 4$", "$x = -2$", "$x = -2; x = 4$", "$x = 2$"], correct: 0, explanation: "Điều kiện: $x > 2$. <br>Phương trình $\\Leftrightarrow \\log_2[x(x-2)] = 3 \\Leftrightarrow x^2 - 2x = 8 \\Leftrightarrow x^2 - 2x - 8 = 0$. <br>Nghiệm là $x = 4$ (nhận) và $x = -2$ (loại). Vậy nghiệm là $x = 4$." },
+                { id: "ptml_p1_15", question: "Số nghiệm nguyên của bất phương trình $\\log_3(2x - 1) \\le 2$ là:", options: ["4", "5", "6", "Vô số"], correct: 1, explanation: "Điều kiện: $2x - 1 > 0 \\Leftrightarrow x > 0.5$. <br>Bất phương trình: $2x - 1 \\le 3^2 \\Leftrightarrow 2x - 1 \\le 9 \\Leftrightarrow 2x \\le 10 \\Leftrightarrow x \\le 5$. <br>Kết hợp điều kiện: $0.5 < x \\le 5$. Các nghiệm nguyên là: $1, 2, 3, 4, 5$. Có 5 nghiệm." },
+                { id: "ptml_p1_16", question: "Nghiệm của phương trình $7^{x-1} = 2$ là:", options: ["$x = \\log_7 2$", "$x = 1 + \\log_2 7$", "$x = 1 + \\log_7 2$", "$x = \\log_2 7$"], correct: 2, explanation: "Lấy lôgarit cơ số 7 hai vế: $x - 1 = \\log_7 2 \\Leftrightarrow x = 1 + \\log_7 2$." },
+                { id: "ptml_p1_17", question: "Phương trình $\\log(x+1) + \\log(x-1) = \\log 3$ có nghiệm là:", options: ["$x = 2$", "$x = -2$", "$x = 2; x = -2$", "Vô nghiệm"], correct: 0, explanation: "Điều kiện: $x > 1$. <br>Phương trình $\\Leftrightarrow \\log[(x+1)(x-1)] = \\log 3 \\Leftrightarrow x^2 - 1 = 3 \\Leftrightarrow x^2 = 4 \\Rightarrow x = \\pm 2$. <br>Kết hợp điều kiện $x > 1$, chỉ có $x = 2$ thỏa mãn." },
+                { id: "ptml_p1_18", question: "Tập nghiệm của bất phương trình $\\left(\\frac{2}{3}\\right)^{x^2 - x} \\ge \\frac{4}{9}$ là:", options: ["$[-1; 2]$", "$( -\\infty; -1] \\cup [2; +\\infty)$", "$[-2; 1]$", "$( -\\infty; -2] \\cup [1; +\\infty)$"], correct: 0, explanation: "Ta có $\\frac{4}{9} = \\left(\\frac{2}{3}\\right)^2$. Cơ số $\\frac{2}{3} < 1$ nên bất phương trình đổi chiều: <br>$x^2 - x \\le 2 \\Leftrightarrow x^2 - x - 2 \\le 0$. <br>Giải ra ta được $-1 \\le x \\le 2$. Tập nghiệm là $[-1; 2]$." },
+                { id: "ptml_p1_19", question: "Tập nghiệm của bất phương trình $2^{x^2-3x+4} \\le \\left(\\frac{1}{2}\\right)^{2x-10}$ là:", options: ["$[-2; 3]$", "$( -\\infty; -2] \\cup [3; +\\infty)$", "$[-3; 2]$", "$( -\\infty; -3] \\cup [2; +\\infty)$"], correct: 0, explanation: "Ta có $\\left(\\frac{1}{2}\\right)^{2x-10} = 2^{-(2x-10)} = 2^{10-2x}$. <br>BPT $\\Leftrightarrow 2^{x^2-3x+4} \\le 2^{10-2x}$. Do cơ số $2 > 1$, ta giữ nguyên chiều: <br>$x^2 - 3x + 4 \\le 10 - 2x \\Leftrightarrow x^2 - x - 6 \\le 0 \\Leftrightarrow -2 \\le x \\le 3$." },
+                { id: "ptml_p1_20", question: "Tập nghiệm của bất phương trình $\\ln(x^2 - 3x + 3) > 0$ là:", options: ["$(1; 2)$", "$( -\\infty; 1) \\cup (2; +\\infty)$", "$( -\\infty; 1)$", "$(2; +\\infty)$"], correct: 1, explanation: "Ta có $\\ln(x^2 - 3x + 3) > \\ln 1 \\Leftrightarrow x^2 - 3x + 3 > 1 \\Leftrightarrow x^2 - 3x + 2 > 0$. <br>Giải bất phương trình ta được $x < 1$ hoặc $x > 2$. <br>Điều kiện xác định $x^2 - 3x + 3 > 0$ luôn đúng $\\forall x$ do $\\Delta < 0$. Tập nghiệm là $( -\\infty; 1) \\cup (2; +\\infty)$." },
+                { id: "ptml_p1_21", question: "Số nghiệm của phương trình $5^{x+1} + 5^{1-x} = 26$ là:", options: ["0", "1", "2", "3"], correct: 2, explanation: "Phương trình $\\Leftrightarrow 5 \\cdot 5^x + \\frac{5}{5^x} = 26$. Đặt $t = 5^x (t > 0)$, ta có: $5t + \\frac{5}{t} = 26 \\Leftrightarrow 5t^2 - 26t + 5 = 0$. <br>Giải được $t = 5$ hoặc $t = 1/5$. <br>- $5^x = 5 \\Rightarrow x = 1$. <br>- $5^x = 1/5 \\Rightarrow x = -1$. <br>Phương trình có $2$ nghiệm." },
+                { id: "ptml_p1_22", question: "Tổng các nghiệm của phương trình $\\log_2^2 x - 5\\log_2 x + 6 = 0$ là:", options: ["5", "6", "12", "10"], correct: 2, explanation: "Đặt $t = \\log_2 x$. Phương trình $t^2 - 5t + 6 = 0 \\Rightarrow t = 2$ hoặc $t = 3$. <br>- $\\log_2 x = 2 \\Rightarrow x = 4$. <br>- $\\log_2 x = 3 \\Rightarrow x = 8$. <br>Tổng các nghiệm là $4 + 8 = 12$." },
+                { id: "ptml_p1_23", question: "Giá trị nhỏ nhất của $x$ thỏa mãn $\\log_{\\frac{1}{3}}(x+1) > \\log_{\\frac{1}{3}}(2x-3)$ là:", options: ["$x=4$", "Không có giá trị nhỏ nhất", "$x=2$", "$x=5$"], correct: 1, explanation: "Điều kiện: $\\begin{cases} x+1 > 0 \\\\ 2x-3 > 0 \\end{cases} \\Rightarrow x > 1.5$. <br>Cơ số $\\frac{1}{3} < 1$, BPT đổi chiều: $x+1 < 2x-3 \\Leftrightarrow x > 4$. <br>Tập nghiệm là $(4; +\\infty)$, khoảng mở nên không tồn tại giá trị nhỏ nhất." },
+                { id: "ptml_p1_24", question: "Nghiệm của phương trình $3^x = 2^x$ là:", options: ["$x = 0$", "$x = 1$", "Vô nghiệm", "$x = \\log_3 2$"], correct: 0, explanation: "Chia hai vế cho $2^x > 0$: $\\left(\\frac{3}{2}\\right)^x = 1 \\Leftrightarrow \\left(\\frac{3}{2}\\right)^x = \\left(\\frac{3}{2}\\right)^0 \\Leftrightarrow x = 0$." },
+                { id: "ptml_p1_25", question: "Bất phương trình $2^{x^2 - 4} \\le 1$ có tập nghiệm là:", options: ["$[-2; 2]$", "$(-2; 2)$", "$( -\\infty; -2] \\cup [2; +\\infty)$", "$\\mathbb{R}$"], correct: 0, explanation: "Ta có $1 = 2^0$. Cơ số $2 > 1$ nên BPT $\\Leftrightarrow x^2 - 4 \\le 0 \\Leftrightarrow -2 \\le x \\le 2$. <br>Vậy tập nghiệm là đoạn $[-2; 2]$." },
+                { id: "ptml_p1_26", question: "Số nghiệm nguyên của bất phương trình $\\log(x^2 - x) < \\log 2$ là:", options: ["1", "2", "0", "3"], correct: 2, explanation: "Điều kiện: $x^2 - x > 0 \\Leftrightarrow x < 0$ hoặc $x > 1$. <br>Bất phương trình: $x^2 - x < 2 \\Leftrightarrow x^2 - x - 2 < 0 \\Leftrightarrow -1 < x < 2$. <br>Kết hợp điều kiện, ta có tập nghiệm $S = (-1; 0) \\cup (1; 2)$. <br>Trong khoảng này hoàn toàn không chứa số nguyên nào. Vậy số nghiệm nguyên là $0$." },
+                { id: "ptml_p1_27", question: "Số nghiệm nguyên của bất phương trình $\\log_2(x^2 - 2x) \\le 3$ là:", options: ["4", "5", "6", "7"], correct: 0, explanation: "Điều kiện: $x^2 - 2x > 0 \\Leftrightarrow x < 0$ hoặc $x > 2$. <br>BPT $\\Leftrightarrow x^2 - 2x \\le 8 \\Leftrightarrow x^2 - 2x - 8 \\le 0 \\Leftrightarrow -2 \\le x \\le 4$. <br>Kết hợp: $x \\in [-2; 0) \\cup (2; 4]$. <br>Các nghiệm nguyên thỏa mãn: $-2, -1, 3, 4$. Có đúng $4$ nghiệm." },
+                { id: "ptml_p1_28", question: "Giải phương trình $9^x - 4 \\cdot 3^x - 45 = 0$.", options: ["$x = \\log_3 5$", "$x = 2$", "$x = \\log_3 9$", "$x = \\log_3 5$ và $x = -2$"], correct: 1, explanation: "Đặt $t = 3^x (t > 0)$. Ta có $t^2 - 4t - 45 = 0 \\Rightarrow t = 9$ (nhận) hoặc $t = -5$ (loại). <br>Với $t = 9 \\Rightarrow 3^x = 9 \\Rightarrow x = 2$." },
+                { id: "ptml_p1_29", question: "Mức cường độ âm L (đơn vị dB) được tính bởi công thức $L = 10 \\log \\frac{I}{I_0}$. Nếu tăng cường độ âm $I$ lên 100 lần thì mức cường độ âm sẽ tăng thêm bao nhiêu dB?", options: ["2 dB", "10 dB", "20 dB", "100 dB"], correct: 2, explanation: "Khi $I$ tăng $100$ lần, ta có: $L_{moi} = 10 \\log \\frac{100I}{I_0} = 10 (\\log 100 + \\log \\frac{I}{I_0}) = 10 (2 + \\log \\frac{I}{I_0}) = 20 + 10 \\log \\frac{I}{I_0} = L_{cu} + 20$. <br>Vậy mức cường độ âm tăng thêm $20$ dB." },
+                { id: "ptml_p1_30", question: "Cho $\\log_3(x) = a$ và $\\log_3(y) = b$. Biết $\\log_3(xy) = 4$ và $\\log_3(x/y) = 2$. Hệ phương trình này có nghiệm $(x; y)$. Tính $x$.", options: ["$x=3$", "$x=9$", "$x=27$", "$x=81$"], correct: 2, explanation: "Theo tính chất Lôgarit, ta phân tích thành hệ PT: <br>$\\begin{cases} \\log_3 x + \\log_3 y = 4 \\\\ \\log_3 x - \\log_3 y = 2 \\end{cases} \\Leftrightarrow \\begin{cases} a + b = 4 \\\\ a - b = 2 \\end{cases} \\Rightarrow 2a = 6 \\Rightarrow a = 3$. <br>Ta có $\\log_3 x = 3 \\Rightarrow x = 3^3 = 27$." }
+            ],
+            part2: [
+                { id: "ptml_p2_1", question: "Xét phương trình $9^x - 4 \\cdot 3^x + 3 = 0$ (1). Xét tính đúng/sai:", items: [
+                    { text: "Bằng cách đặt $t = 3^x$ ($t > 0$), phương trình (1) trở thành $t^2 - 4t + 3 = 0$.", isTrue: true },
+                    { text: "Phương trình đối với ẩn $t$ có hai nghiệm phân biệt là $t=1$ và $t=3$.", isTrue: true },
+                    { text: "Phương trình ban đầu có nghiệm là $x=0$ và $x=3$.", isTrue: false },
+                    { text: "Tổng các nghiệm của phương trình ban đầu bằng 1.", isTrue: true }
+                ], explanation: "<b>Giải thích chi tiết:</b><br>a) Đúng. Do $9^x = (3^2)^x = (3^x)^2 = t^2$.<br>b) Đúng. Giải $t^2-4t+3=0 \\Rightarrow t=1, t=3$ (đều thỏa mãn $t > 0$).<br>c) Sai. Với $t=1 \\Rightarrow 3^x=1 \\Rightarrow x=0$. Với $t=3 \\Rightarrow 3^x=3 \\Rightarrow x=1$. Nghiệm của pt là $x=0$ và $x=1$.<br>d) Đúng. Tổng các nghiệm $x$ là $0+1=1$." },
+                { id: "ptml_p2_2", question: "Xét phương trình $\\log_2 x + \\log_2 (x-2) = 3$ (2).", items: [
+                    { text: "Điều kiện xác định của phương trình là $x > 0$.", isTrue: false },
+                    { text: "Phương trình (2) tương đương với $\\log_2 (x^2 - 2x) = 3$.", isTrue: true },
+                    { text: "Phương trình hệ quả có 2 nghiệm phân biệt là $x=4$ và $x=-2$.", isTrue: true },
+                    { text: "Phương trình ban đầu (2) có tập nghiệm là $S = \\{4\\}$.", isTrue: true }
+                ], explanation: "<b>Giải thích chi tiết:</b><br>a) Sai. Điều kiện xác định phải là giao của $x > 0$ và $x-2 > 0$, suy ra điều kiện đúng là $x > 2$.<br>b) Đúng. Áp dụng công thức tổng hai lôgarit cùng cơ số (sau khi đã có điều kiện xác định).<br>c) Đúng. Biến đổi: $x^2-2x = 2^3 = 8 \\Leftrightarrow x^2-2x-8=0 \\Rightarrow x=4, x=-2$.<br>d) Đúng. Do điều kiện $x > 2$, ta loại $x=-2$, nhận duy nhất nghiệm $x=4$." },
+                { id: "ptml_p2_3", question: "Xét bất phương trình $\\left(\\frac{1}{2}\\right)^x > 4$ (3).", items: [
+                    { text: "Cơ số của hàm số mũ ở vế trái nhỏ hơn 1.", isTrue: true },
+                    { text: "Ta có thể viết số 4 thành lũy thừa $\\left(\\frac{1}{2}\\right)^{-2}$.", isTrue: true },
+                    { text: "Bất phương trình (3) tương đương với $x > -2$.", isTrue: false },
+                    { text: "Tập nghiệm của bất phương trình là khoảng $( -\\infty; -2)$.", isTrue: true }
+                ], explanation: "<b>Giải thích chi tiết:</b><br>a) Đúng. Cơ số $a = \\frac{1}{2} = 0.5 < 1$.<br>b) Đúng. $4 = 2^2 = \\left(\\frac{1}{2}\\right)^{-2}$.<br>c) Sai. Vì cơ số nhỏ hơn 1 (nghịch biến) nên khi bỏ cơ số ta phải đảo chiều bất phương trình: $x < -2$.<br>d) Đúng. Bất phương trình có tập nghiệm $S = ( -\\infty; -2)$." },
+                { id: "ptml_p2_4", question: "Xét bất phương trình $\\log_{0.2}(x+1) < \\log_{0.2}(2x-1)$ (4).", items: [
+                    { text: "Điều kiện xác định của bất phương trình là $x > \\frac{1}{2}$.", isTrue: true },
+                    { text: "Vì cơ số $0.2 < 1$, ta có bất phương trình hệ quả $x+1 > 2x-1$.", isTrue: true },
+                    { text: "Giải bất phương trình hệ quả ta được $x > 2$.", isTrue: false },
+                    { text: "Tập nghiệm của (4) là khoảng $(0.5; 2)$.", isTrue: true }
+                ], explanation: "<b>Giải thích chi tiết:</b><br>a) Đúng. $\\begin{cases} x+1 > 0 \\\\ 2x-1 > 0 \\end{cases} \\Leftrightarrow x > 0.5$.<br>b) Đúng. Cơ số $0.2 < 1$ nên ta bắt buộc phải đảo chiều bất phương trình khi bỏ lôgarit.<br>c) Sai. Giải $x+1 > 2x-1 \\Leftrightarrow -x > -2 \\Leftrightarrow x < 2$.<br>d) Đúng. Kết hợp với điều kiện xác định $x > 0.5$, ta được khoảng nghiệm hợp lệ là $(0.5; 2)$." },
+                { id: "ptml_p2_5", question: "Bác An gửi 100 triệu đồng vào ngân hàng với lãi suất kép 6%/năm. Số tiền thu được sau $t$ năm là $A = 100(1.06)^t$.", items: [
+                    { text: "Sau 5 năm, số tiền bác An nhận được là $100(1.06)^5$ triệu đồng.", isTrue: true },
+                    { text: "Để có được ít nhất 200 triệu đồng, bác An cần gửi ít nhất 11 năm.", isTrue: false },
+                    { text: "Hàm số mô tả số tiền theo thời gian là một hàm số mũ đồng biến.", isTrue: true },
+                    { text: "Bất phương trình tìm thời gian $t$ để số tiền gấp đôi ban đầu là $1.06^t \\ge 2$.", isTrue: true }
+                ], explanation: "<b>Giải thích chi tiết:</b><br>a) Đúng. Thay $t=5$ vào công thức ta được chính xác biểu thức này.<br>b) Sai. Ta giải BPT: $100(1.06)^t \\ge 200 \\Leftrightarrow 1.06^t \\ge 2 \\Leftrightarrow t \\ge \\log_{1.06} 2 \\approx 11.89$. Vậy cần ít nhất 12 năm mới đủ (ngân hàng chốt lãi theo chu kỳ năm tròn).<br>c) Đúng. Cơ số $1.06 > 1$ nên hàm số mũ tăng liên tục.<br>d) Đúng. Khi tiền nhân đôi, $A = 200 \\Rightarrow 100(1.06)^t \\ge 200 \\Leftrightarrow 1.06^t \\ge 2$." },
+                { id: "ptml_p2_6", question: "Sự phân rã của Carbon-14 có chu kì bán rã là 5730 năm. Tỉ lệ Carbon-14 còn lại sau $t$ năm là $P(t) = \\left(\\frac{1}{2}\\right)^{\\frac{t}{5730}}$. Một mẫu vật cổ còn lại 25% lượng Carbon-14.", items: [
+                    { text: "Bất phương trình $\\left(\\frac{1}{2}\\right)^{\\frac{t}{5730}} = 0.25$ mô tả đúng bài toán để tìm tuổi mẫu vật.", isTrue: true },
+                    { text: "Tỉ lệ 25% tương đương với lũy thừa $\\left(\\frac{1}{2}\\right)^2$.", isTrue: true },
+                    { text: "Mẫu vật này có tuổi đời là 11460 năm.", isTrue: true },
+                    { text: "Sau 17190 năm, lượng Carbon-14 sẽ còn lại là 10%.", isTrue: false }
+                ], explanation: "<b>Giải thích chi tiết:</b><br>a) Đúng. Ta thiết lập phương trình với $P(t) = 25\\% = 0.25$.<br>b) Đúng. $25\\% = 1/4 = (1/2)^2$.<br>c) Đúng. Bỏ cơ số: $\\frac{t}{5730} = 2 \\Rightarrow t = 11460$ năm.<br>d) Sai. Sau $17190 = 3 \\times 5730$ năm (tương ứng 3 chu kì), lượng còn lại sẽ là $(1/2)^3 = 1/8 = 12.5\\%$ chứ không phải $10\\%$." },
+                { id: "ptml_p2_7", question: "Xét phương trình $\\log(x-2) - \\log(x) = 1$.", items: [
+                    { text: "Điều kiện xác định của phương trình là $x > 2$.", isTrue: true },
+                    { text: "Phương trình trên tương đương với $\\log\\left(\\frac{x-2}{x}\\right) = 1$.", isTrue: true },
+                    { text: "Bỏ lôgarit hai vế, ta được phương trình $\\frac{x-2}{x} = 10$.", isTrue: true },
+                    { text: "Phương trình có một nghiệm dương duy nhất.", isTrue: false }
+                ], explanation: "<b>Giải thích chi tiết:</b><br>a) Đúng. $\\begin{cases} x-2 > 0 \\\\ x > 0 \\end{cases} \\Rightarrow x > 2$.<br>b) Đúng. Theo tính chất hiệu hai lôgarit cùng cơ số 10.<br>c) Đúng. Theo định nghĩa lôgarit, $\\log_{10} A = 1 \\Leftrightarrow A = 10^1 = 10$.<br>d) Sai. Giải phương trình: $x-2 = 10x \\Leftrightarrow 9x = -2 \\Leftrightarrow x = -2/9$. Đối chiếu điều kiện $x > 2$ thấy hoàn toàn vô lý. Phương trình Vô nghiệm." },
+                { id: "ptml_p2_8", question: "Cho hai hàm số $y = 3^x$ và $y = x + 2$. Xét đồ thị của hai hàm số này.", items: [
+                    { text: "Đường thẳng $y = x+2$ cắt đồ thị $y = 3^x$ tại điểm có hoành độ $x=1$.", isTrue: true },
+                    { text: "Phương trình $3^x - x - 2 = 0$ có một nghiệm nguyên là $x=1$.", isTrue: true },
+                    { text: "Hàm số $y = 3^x$ luôn đồng biến trên toàn bộ $\\mathbb{R}$.", isTrue: true },
+                    { text: "Với mọi $x > 1$, đồ thị hàm số $y = 3^x$ luôn nằm dưới đường thẳng $y = x+2$.", isTrue: false }
+                ], explanation: "<b>Giải thích chi tiết:</b><br>a) Đúng. Thay $x=1$ vào hai hàm số ta đều được $y=3$. Điểm $(1;3)$ là giao điểm.<br>b) Đúng. Nghiệm của phương trình chính là hoành độ giao điểm $x=1$.<br>c) Đúng. Hàm số mũ có cơ số $a = 3 > 1$ luôn đồng biến trên $\\mathbb{R}$.<br>d) Sai. Hàm mũ tăng nhanh hơn hàm đa thức. Thử với $x=2$, $3^2 = 9$, còn $x+2 = 4$. Rõ ràng $9 > 4$ nên đồ thị $y=3^x$ nằm VƯỢT TRÊN đường thẳng khi $x > 1$." },
+                { id: "ptml_p2_9", question: "Công thức $N(t) = N_0 \\cdot e^{rt}$ mô tả sự tăng trưởng số lượng tế bào. Một đĩa petri ban đầu có 100 tế bào, sau 2 giờ tăng lên 400 tế bào.", items: [
+                    { text: "Ta có thể lập phương trình $400 = 100 \\cdot e^{2r}$.", isTrue: true },
+                    { text: "Tốc độ tăng trưởng được xác định là $r = \\ln 2$.", isTrue: true },
+                    { text: "Sau 4 giờ (từ lúc bắt đầu), số lượng tế bào sẽ là 1600.", isTrue: true },
+                    { text: "Thời gian để số tế bào đạt mốc 800 con là 3 giờ.", isTrue: true }
+                ], explanation: "<b>Giải thích chi tiết:</b><br>a) Đúng. Thay các thông số $t=2$, $N_0=100$, $N(2)=400$ trực tiếp vào mô hình.<br>b) Đúng. Giải pt: $e^{2r} = 4 \\Leftrightarrow 2r = \\ln 4 = 2\\ln 2 \\Rightarrow r = \\ln 2$.<br>c) Đúng. $N(4) = 100 \\cdot e^{4 \\ln 2} = 100 \\cdot e^{\\ln(2^4)} = 100 \\cdot 16 = 1600$ tế bào.<br>d) Đúng. Hàm số có dạng $N(t) = 100 \\cdot e^{t \\ln 2} = 100 \\cdot 2^t$. Khi $N=800 \\Rightarrow 2^t = 8 \\Rightarrow t=3$ giờ." },
+                { id: "ptml_p2_10", question: "Công thức đo cường độ âm là $L = 10 \\log \\frac{I}{I_0}$ (dB), với $I_0$ là cường độ âm chuẩn. Tiếng trò chuyện bình thường có cường độ $I = 10^{-6} W/m^2$, với $I_0 = 10^{-12} W/m^2$.", items: [
+                    { text: "Tỉ số $\\frac{I}{I_0}$ của tiếng trò chuyện là $10^6$.", isTrue: true },
+                    { text: "Mức cường độ âm của tiếng trò chuyện là 60 dB.", isTrue: true },
+                    { text: "Một âm thanh 80 dB sẽ có cường độ $I$ gấp 100 lần tiếng trò chuyện bình thường.", isTrue: true },
+                    { text: "Mức cường độ âm L là một hàm số mũ theo biến là cường độ âm $I$.", isTrue: false }
+                ], explanation: "<b>Giải thích chi tiết:</b><br>a) Đúng. Lập tỉ số: $\\frac{10^{-6}}{10^{-12}} = 10^6$.<br>b) Đúng. $L = 10 \\log(10^6) = 10 \\times 6 = 60$ dB.<br>c) Đúng. Tăng $20$ dB (từ 60 lên 80) đồng nghĩa với cường độ vật lý $I$ tăng gấp $10^{(20/10)} = 10^2 = 100$ lần.<br>d) Sai. Biểu thức là $L = 10 \\log \\frac{I}{I_0}$, đây là một hàm số LÔGARIT, không phải hàm số mũ." }
+            ],
+            part3: [
+                { id: "ptml_p3_1", question: "Giải phương trình $2^{x^2 - 3x + 2} = 1$. Tính tổng bình phương các nghiệm của phương trình.", keywords: ["5"], explanation: "Ta có $1 = 2^0$. Do đó $x^2 - 3x + 2 = 0 \\Rightarrow x=1$ hoặc $x=2$. <br>Tổng bình phương các nghiệm: $1^2 + 2^2 = 5$." },
+                { id: "ptml_p3_2", question: "Giải phương trình $\\log_2(x-1) + \\log_2(x+1) = 3$. Tìm nghiệm của phương trình.", keywords: ["3"], explanation: "Điều kiện: $x > 1$. <br>Phương trình $\\Leftrightarrow \\log_2(x^2 - 1) = 3 \\Leftrightarrow x^2 - 1 = 8 \\Leftrightarrow x^2 = 9 \\Rightarrow x = 3$ hoặc $x = -3$. <br>Kết hợp điều kiện, ta lấy nghiệm hợp lệ duy nhất là $x = 3$." },
+                { id: "ptml_p3_3", question: "Có bao nhiêu số nguyên $x$ thỏa mãn bất phương trình $\\log_{0.5}(x^2 - 3x) \\ge -2$?", keywords: ["2"], explanation: "Điều kiện: $x^2 - 3x > 0 \\Leftrightarrow x < 0$ hoặc $x > 3$. <br>BPT: $x^2 - 3x \\le (0.5)^{-2} \\Leftrightarrow x^2 - 3x - 4 \\le 0 \\Rightarrow -1 \\le x \\le 4$. <br>Giao với ĐKXĐ: $x \\in [-1; 0) \\cup (3; 4]$. Các số nguyên là $-1$ và $4$. Có $2$ số." },
+                { id: "ptml_p3_4", question: "Dân số thế giới tính theo $P(t) = 7.79 \\cdot e^{0.0105t}$ (t tính bằng năm kể từ 2020). Sau bao nhiêu năm thì dân số sẽ tăng gấp đôi so với năm 2020? (Làm tròn đến số nguyên gần nhất).", keywords: ["66"], explanation: "Yêu cầu $P(t) = 2 \\times 7.79$. Do đó: $e^{0.0105t} = 2$. <br>Lấy $\\ln$ 2 vế: $0.0105t = \\ln 2 \\approx 0.6931$. <br>Giải ra $t = \\frac{\\ln 2}{0.0105} \\approx 66.01$. Làm tròn đến hàng đơn vị, kết quả là 66 năm." },
+                { id: "ptml_p3_5", question: "Độ pH của dung dịch được tính bằng $\\text{pH} = -\\log[H^+]$. Một dung dịch có $\\text{pH} = 4$. Nếu pha loãng dung dịch sao cho thể tích tăng lên gấp 10 lần (làm nồng độ $[H^+]$ giảm đi 10 lần), độ $\\text{pH}$ mới sẽ bằng bao nhiêu?", keywords: ["5"], explanation: "Ban đầu $\\text{pH} = 4 \\Rightarrow [H^+] = 10^{-4}$. <br>Pha loãng 10 lần $\\Rightarrow$ Nồng độ mới $[H^+]_{moi} = \\frac{10^{-4}}{10} = 10^{-5}$. <br>Độ $\\text{pH}$ mới tính bằng công thức là $-\\log(10^{-5}) = 5$." },
+                { id: "ptml_p3_6", question: "Tính tổng các nghiệm của phương trình $4^x - 10 \\cdot 2^x + 16 = 0$.", keywords: ["4"], explanation: "Đặt $t = 2^x$ ($t > 0$). Phương trình trở thành: $t^2 - 10t + 16 = 0$. <br>Giải được $t = 2$ hoặc $t = 8$. <br>- $2^x = 2 \\Rightarrow x = 1$. <br>- $2^x = 8 \\Rightarrow x = 3$. <br>Tổng các nghiệm là $1 + 3 = 4$." },
+                { id: "ptml_p3_7", question: "Biết phương trình $\\log_2^2 x - 7\\log_2 x + 10 = 0$ có 2 nghiệm $x_1, x_2$. Tính tích $x_1 \\cdot x_2$.", keywords: ["128"], explanation: "Đặt $t = \\log_2 x$. Phương trình $t^2 - 7t + 10 = 0 \\Rightarrow t_1 = 2, t_2 = 5$. <br>Tương ứng $\\log_2 x_1 = 2 \\Rightarrow x_1 = 4$ và $\\log_2 x_2 = 5 \\Rightarrow x_2 = 32$. <br>Tích $x_1 \\cdot x_2 = 4 \\cdot 32 = 128$. <br>(Hoặc dùng Vi-et: $\\log_2(x_1 x_2) = t_1 + t_2 = 7 \\Rightarrow x_1 x_2 = 2^7 = 128$)." },
+                { id: "ptml_p3_8", question: "Bác Cường gửi 200 triệu đồng với lãi suất kép 7%/năm. Số tiền rút được sau $n$ năm là $A = 200(1.07)^n$. Hỏi sau ít nhất bao nhiêu năm bác có đủ 300 triệu đồng? (Lấy số nguyên).", keywords: ["6"], explanation: "Ta có $200(1.07)^n \\ge 300 \\Leftrightarrow 1.07^n \\ge 1.5$. <br>Giải BPT: $n \\ge \\log_{1.07} 1.5 \\approx 5.99$. <br>Vậy cần tối thiểu 6 năm (do ngân hàng chốt lãi theo kỳ hạn năm tròn)." },
+                { id: "ptml_p3_9", question: "Có bao nhiêu giá trị nguyên của tham số $m$ để phương trình $4^x - 2^{x+1} + m = 0$ có hai nghiệm phân biệt?", keywords: ["0"], explanation: "Viết lại phương trình: $(2^x)^2 - 2 \\cdot 2^x + m = 0$. Đặt $t = 2^x > 0$. PT thành: $t^2 - 2t + m = 0$ (*). <br>Để PT đầu có 2 nghiệm phân biệt thì PT (*) phải có 2 nghiệm dương phân biệt. <br>Điều kiện: $\\begin{cases} \\Delta' > 0 \\\\ S > 0 \\\\ P > 0 \\end{cases} \\Leftrightarrow \\begin{cases} 1 - m > 0 \\\\ 2 > 0 \\\\ m > 0 \\end{cases} \\Leftrightarrow 0 < m < 1$. <br>Không có giá trị nguyên nào của $m$ thỏa mãn khoảng này. Số lượng là 0." },
+                { id: "ptml_p3_10", question: "Số nghiệm nguyên của bất phương trình $\\left(\\frac{1}{3}\\right)^{x^2 - 2x - 8} > 1$ là:", keywords: ["5"], explanation: "Viết lại vế phải $1 = \\left(\\frac{1}{3}\\right)^0$. Cơ số $\\frac{1}{3} < 1$ (nghịch biến) nên ta đảo chiều BPT: $x^2 - 2x - 8 < 0$. <br>Giải BPT bậc hai ta được $-2 < x < 4$. <br>Các nghiệm nguyên thỏa mãn là $-1, 0, 1, 2, 3$. Tổng cộng có 5 nghiệm." }
+            ]
+        };
+
+        let currentSession = [];
+        let currentIndex = 0;
+        let score = 0;
+        let selectedAnswers = null;
+
+        function shuffle(array) { return array.sort(() => Math.random() - 0.5); }
+
+        function initGame() {
+            // Thuật toán Anti-repetition: Giới hạn số câu trùng lặp <= 2
+            let playedHistory = JSON.parse(localStorage.getItem('played_history_ptml_v5') || '[]');
+            const lastRoundIds = JSON.parse(localStorage.getItem('last_round_ptml_v5') || '[]');
+            
+            let globalRecycledCount = 0;
+
+            const getFresh = (pool, count) => {
+                // Ưu tiên 1: Câu chưa từng làm & KHÔNG thuộc lượt liền trước
+                let available = pool.filter(q => !playedHistory.includes(q.id) && !lastRoundIds.includes(q.id));
+                let selected = [];
+                
+                if (available.length >= count) {
+                    selected = shuffle(available).slice(0, count);
+                } else {
+                    // Nếu cạn kho: Reset lại lịch sử tổng, ưu tiên 2: NÉ các câu của lượt liền trước
+                    const poolIds = pool.map(p => p.id);
+                    playedHistory = playedHistory.filter(id => !poolIds.includes(id));
+                    available = pool.filter(q => !lastRoundIds.includes(q.id));
+                    
+                    if (available.length >= count) {
+                        selected = shuffle(available).slice(0, count);
+                    } else {
+                        // Nới lỏng: Lấy bù từ lượt liền trước nhưng ĐẢM BẢO KHÔNG QUÁ 2 CÂU
+                        selected = [...available];
+                        let needed = count - available.length;
+                        let maxAllowed = Math.max(0, 2 - globalRecycledCount);
+                        let take = Math.min(needed, maxAllowed);
+                        let recycled = shuffle(pool.filter(q => lastRoundIds.includes(q.id)));
+                        selected = selected.concat(recycled.slice(0, take));
+                        globalRecycledCount += take;
+                    }
+                }
+                
+                playedHistory.push(...selected.map(q => q.id));
+                return selected;
+            };
+
+            const p1 = getFresh(MASTER_POOL.part1, 7);
+            const p2 = getFresh(MASTER_POOL.part2, 5);
+            const p3 = getFresh(MASTER_POOL.part3, 3);
+
+            currentSession = [...p1, ...p2, ...p3];
+            
+            // Cập nhật bộ nhớ cho lượt sau
+            localStorage.setItem('played_history_ptml_v5', JSON.stringify(playedHistory));
+            localStorage.setItem('last_round_ptml_v5', JSON.stringify(currentSession.map(q => q.id)));
+
+            currentIndex = 0; 
+            score = 0;
+            
+            // Xóa màn hình chờ an toàn
+            const startScreen = document.getElementById('start-screen');
+            if (startScreen) startScreen.classList.add('hidden');
+            
+            document.getElementById('progress-container').classList.remove('hidden');
+            document.getElementById('footer-actions').classList.remove('hidden');
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const container = document.getElementById('main-content');
+            const data = currentSession[currentIndex];
+            const qNum = currentIndex + 1;
+            selectedAnswers = (currentIndex < 7) ? null : (currentIndex < 12 ? {} : "");
+
+            document.getElementById('status').innerText = `CÂU ${qNum} / 15`;
+            document.getElementById('progress-bar').style.width = `${(qNum / 15) * 100}%`;
+            document.getElementById('check-btn').classList.remove('hidden');
+            document.getElementById('next-btn').classList.add('hidden');
+            document.getElementById('result-btn').classList.add('hidden');
+
+            let html = `<div class="fade-in">
+                <div class="mb-10 flex items-center gap-4">
+                    <span class="bg-emerald-600 text-white text-xs font-black px-5 py-2.5 rounded-2xl uppercase tracking-widest shadow-lg shadow-emerald-100">PHẦN ${qNum <= 7 ? 'I: TRẮC NGHIỆM' : (qNum <= 12 ? 'II: ĐÚNG/SAI' : 'III: TRẢ LỜI NGẮN')}</span>
+                </div>
+                <div class="text-xl md:text-2xl font-bold text-slate-800 mb-12 leading-relaxed math-render" id="q-text">${data.question}</div>`;
+
+            if (currentIndex < 7) { 
+                html += `<div class="grid gap-6">`;
+                data.options.forEach((opt, i) => {
+                    html += `<button onclick="pickMCQ(${i})" id="mcq-${i}" class="choice-btn group p-7 border-2 border-slate-100 rounded-[2rem] text-left hover:border-emerald-400 hover:bg-emerald-50 transition-all flex items-center gap-8">
+                        <div class="w-14 h-14 rounded-3xl bg-slate-50 flex items-center justify-center font-black text-slate-400 group-hover:text-emerald-600 transition-colors text-2xl">${String.fromCharCode(65+i)}</div>
+                        <div class="text-xl font-semibold text-slate-700 math-render">${opt}</div>
+                    </button>`;
+                });
+                html += `</div>`;
+            } else if (currentIndex < 12) { 
+                html += `<div class="space-y-6">`;
+                data.items.forEach((item, i) => {
+                    html += `<div class="item-row flex flex-col md:flex-row md:items-center justify-between p-7 bg-slate-50 rounded-[2.5rem] border border-slate-100 gap-6 shadow-sm">
+                        <div class="flex items-start gap-4">
+                            <span class="font-black text-emerald-500 mt-1 text-lg">${['a)', 'b)', 'c)', 'd)'][i]}</span>
+                            <span class="text-xl text-slate-700 font-bold leading-relaxed math-render">${item.text}</span>
+                        </div>
+                        <div class="flex gap-4 min-w-[260px]">
+                            <button onclick="pickTF(${i}, true)" id="tf-${i}-t" class="flex-1 py-5 rounded-[1.5rem] border-2 border-white bg-white font-black text-lg transition active:scale-90 shadow-sm text-slate-400 hover:text-emerald-600">ĐÚNG</button>
+                            <button onclick="pickTF(${i}, false)" id="tf-${i}-f" class="flex-1 py-5 rounded-[1.5rem] border-2 border-white bg-white font-black text-lg transition active:scale-90 shadow-sm text-slate-400 hover:text-emerald-600">SAI</button>
+                        </div>
+                    </div>`;
+                });
+                html += `</div>`;
+            } else { 
+                html += `<div class="relative max-w-lg mx-auto mt-12">
+                    <input type="text" id="short-ans" class="w-full p-10 border-4 border-slate-100 rounded-[3rem] text-5xl font-black text-center text-emerald-600 focus:border-emerald-400 outline-none transition shadow-inner" placeholder="Nhập đáp án...">
+                </div>`;
+            }
+
+            html += `<div id="exp-box" class="hidden mt-12 p-10 rounded-[3rem] explanation-box"></div></div>`;
+            container.innerHTML = html;
+            if (container.parentElement) container.parentElement.scrollTop = 0;
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise().then(() => {
+                    document.querySelectorAll('.math-render').forEach(el => el.classList.add('ready'));
+                });
+            }
+        }
+
+        function pickMCQ(idx) {
+            selectedAnswers = idx;
+            document.querySelectorAll('[id^="mcq-"]').forEach(b => {
+                b.classList.replace('border-emerald-500', 'border-slate-100');
+                b.classList.remove('bg-emerald-50');
+            });
+            document.getElementById(`mcq-${idx}`).classList.replace('border-slate-100', 'border-emerald-500');
+            document.getElementById(`mcq-${idx}`).classList.add('bg-emerald-50');
+        }
+
+        function pickTF(idx, val) {
+            if (typeof selectedAnswers !== 'object') selectedAnswers = {};
+            selectedAnswers[idx] = val;
+            const btnT = document.getElementById(`tf-${idx}-t`), btnF = document.getElementById(`tf-${idx}-f`);
+            btnT.className = `flex-1 py-5 rounded-[1.5rem] border-2 font-black text-lg transition active:scale-90 ${val === true ? 'bg-emerald-600 text-white border-emerald-600 shadow-md' : 'bg-white border-white text-slate-400'}`;
+            btnF.className = `flex-1 py-5 rounded-[1.5rem] border-2 font-black text-lg transition active:scale-90 ${val === false ? 'bg-emerald-600 text-white border-emerald-600 shadow-md' : 'bg-white border-white text-slate-400'}`;
+        }
+
+        function processAnswer() {
+            const data = currentSession[currentIndex];
+            let isCorrect = false;
+
+            if (currentIndex < 7) {
+                if (selectedAnswers === null) return alert("Vui lòng chọn đáp án!");
+                isCorrect = (selectedAnswers === data.correct);
+                if (isCorrect) score += 1;
+                document.getElementById(`mcq-${data.correct}`).classList.add('bg-green-50', 'border-green-500');
+                if(!isCorrect) document.getElementById(`mcq-${selectedAnswers}`).classList.add('bg-red-50', 'border-red-500');
+            } else if (currentIndex < 12) {
+                let correctCount = 0;
+                let isFullAnswered = true;
+                for(let i=0; i<4; i++) { if(selectedAnswers[i] === undefined) isFullAnswered = false; }
+                if(!isFullAnswered) return alert("Vui lòng chọn Đúng/Sai cho tất cả các ý!");
+
+                data.items.forEach((item, i) => { if (selectedAnswers[i] === item.isTrue) correctCount++; });
+                const points = [0, 0.1, 0.25, 0.5, 1];
+                score += points[correctCount];
+                isCorrect = (correctCount === 4);
+            } else {
+                const input = document.getElementById('short-ans').value.trim().toLowerCase().replace(',', '.');
+                if(!input) return alert("Vui lòng nhập đáp án!");
+                isCorrect = data.keywords.some(k => input.includes(k.toLowerCase()));
+                if (isCorrect) score += 1;
+            }
+
+            const exp = document.getElementById('exp-box');
+            exp.innerHTML = `<h4 class="text-emerald-800 font-extrabold text-2xl mb-6 uppercase tracking-tighter">${isCorrect ? '✨ HOÀN TOÀN CHÍNH XÁC!' : '❌ HÃY KIỂM TRA LẠI LỜI GIẢI'}</h4>
+                             <div class="text-slate-700 font-medium leading-loose math-render text-lg" id="exp-text">${data.explanation}</div>`;
+            exp.classList.remove('hidden');
+            document.getElementById('check-btn').classList.add('hidden');
+
+            if (currentIndex === 14) document.getElementById('result-btn').classList.remove('hidden');
+            else document.getElementById('next-btn').classList.remove('hidden');
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise().then(() => {
+                    const el = document.getElementById('exp-text');
+                    if(el) el.classList.add('ready');
+                });
+            }
+        }
+
+        function renderNext() { currentIndex++; renderQuestion(); }
+
+        function finishGame() {
+            const container = document.getElementById('main-content');
+            document.getElementById('footer-actions').classList.add('hidden');
+            document.getElementById('progress-container').classList.add('hidden');
+            
+            // Hệ thống 10 điểm (điểm thực là 15)
+            const finalScore = ((score / 15) * 10).toFixed(2);
+            let rank = finalScore >= 8.5 ? "XUẤT SẮC" : (finalScore >= 6.5 ? "KHÁ GIỎI" : "CẦN CỐ GẮNG");
+            
+            container.innerHTML = `<div class="text-center py-20 fade-in">
+                <div class="text-[12rem] mb-12 animate-pulse drop-shadow-2xl">🏆</div>
+                <h2 class="text-6xl font-black text-slate-800 mb-6 uppercase tracking-tighter">${rank}</h2>
+                <div class="text-[10rem] leading-none font-black text-emerald-600 my-16 tracking-tighter italic">${finalScore}<span class="text-4xl text-slate-300 ml-6 not-italic">/ 10</span></div>
+                <button onclick="initGame()" class="bg-emerald-600 text-white px-24 py-8 rounded-[3rem] font-black text-3xl shadow-xl hover:bg-emerald-700 transition active:scale-95 uppercase tracking-wide">CHƠI LẠI</button>
+            </div>`;
+        }
+    </script>
+</body>
+</html>
